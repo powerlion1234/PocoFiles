@@ -35,7 +35,6 @@ import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.AudioFile
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Checkbox
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.CreateNewFolder
@@ -1691,7 +1690,7 @@ private fun SettingsBottomSheet(
                     AiProviderType.entries.forEach { prov ->
                         TextButton(onClick = { selectedAi = prov }) {
                             Icon(
-                                imageVector = if (selectedAi == prov) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
+                                imageVector = if (selectedAi == prov) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutlineBlank,
                                 contentDescription = null
                             )
                             Spacer(modifier = Modifier.width(4.dp))

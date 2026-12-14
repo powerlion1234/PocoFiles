@@ -187,10 +187,11 @@ fun CompactStorageRingCard(
                     )
 
                     var startAngle = -90f
-                    for ((pair, color) in segments) { val (_, bytes) = pair {
-                        if (bytes <= 0L) continue
-                        val sweep = (bytes.toFloat() / total.toFloat()) * 360f * animatedFraction
-                        if (sweep > 0.5f) {
+                    for ((pair, color) in segments) {
+                        val (_, bytes) = pair
+                        if (bytes > 0L) {
+                            val sweep = (bytes.toFloat() / total.toFloat()) * 360f * animatedFraction
+                            if (sweep > 0.5f) {
                             drawArc(
                                 color = color,
                                 startAngle = startAngle,
@@ -396,6 +397,7 @@ fun FileThumbnailBadge(
  * Datei-/Ordnerzeile mit iOS-inspiriertem 0.97f Spring-Scale, HapticFeedbackType.LongPress
  * sowie optionalem Drag-and-Drop-Griff.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun FileRowCard(
     item: FileItem,
