@@ -80,6 +80,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -1491,8 +1493,11 @@ private fun CodeEditorDialog(
     onSave: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var content by remember(fileItem.path) {
-        mutableStateOf(runCatching { File(fileItem.path).readText(Charsets.UTF_8) }.getOrDefault(""))
+    var content by remember(fileItem.path) { mutableStateOf("") }
+    LaunchedEffect(fileItem.path) {
+        content = withContext(Dispatchers.IO) {
+            runCatching { File(fileItem.path).readText(Charsets.UTF_8) }.getOrDefault("")
+        }
     }
     val lines = remember(content) { content.lines().size.coerceAtLeast(1) }
     val lineNumbersText = remember(lines) { (1..lines).joinToString("\n") }
@@ -1728,6 +1733,6 @@ private fun File.toItem(): FileItem {
         extension = ext,
         category = com.pocofiles.app.data.repository.FileRepository.categorizeExtension(ext),
         isHidden = name.startsWith("."),
-        childCount = if (isDirectory) (listFiles()?.size ?: 0) else 0
+        childCount = 0
     )
 }

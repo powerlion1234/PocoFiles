@@ -27,6 +27,8 @@ import com.pocofiles.app.data.tools.ApkInspectionInfo
 import com.pocofiles.app.data.tools.DuplicateGroup
 import com.pocofiles.app.data.tools.FolderSizeEntry
 import com.pocofiles.app.data.tools.PowerToolsEngine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +37,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 enum class ClipboardMode { COPY, MOVE }
@@ -92,6 +95,8 @@ class PocoFilesViewModel(
     private val smartOrganizer: SmartOrganizerEngine,
     private val powerTools: PowerToolsEngine
 ) : ViewModel() {
+    private var dirLoadJob: Job? = null
+    private var categoryLoadJob: Job? = null
 
     val rootStoragePath: String = repository.rootStoragePath
 
@@ -229,38 +234,45 @@ class PocoFilesViewModel(
     }
 
     private fun loadDirectory(path: String, cfg: AppSettings) {
-        viewModelScope.launch {
+        dirLoadJob?.cancel()
+        dirLoadJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            val list = repository.listFiles(
-                directoryPath = path,
-                sortMode = cfg.sortMode,
-                ascending = cfg.sortAscending,
-                showHidden = cfg.showHiddenFiles
-            )
+            val list = withContext(Dispatchers.IO) {
+                repository.listFiles(
+                    directoryPath = path,
+                    sortMode = cfg.sortMode,
+                    ascending = cfg.sortAscending,
+                    showHidden = cfg.showHiddenFiles
+                )
+            }
             _uiState.update { it.copy(directoryFiles = list, isLoading = false) }
         }
     }
 
     private fun loadCategoryFiles(category: FileCategory, cfg: AppSettings) {
-        viewModelScope.launch {
+        categoryLoadJob?.cancel()
+        categoryLoadJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            val matched = mutableListOf<FileItem>()
-            fun scan(dir: File, depth: Int) {
-                if (depth > 5) return
-                dir.listFiles()?.forEach { child ->
-                    if (!cfg.showHiddenFiles && child.name.startsWith(".")) return@forEach
-                    if (child.isDirectory) {
-                        scan(child, depth + 1)
-                    } else {
-                        val item = child.toFileItem()
-                        if (category == FileCategory.ALL || item.category == category) {
-                            matched.add(item)
+            val sorted = withContext(Dispatchers.IO) {
+                val matched = ArrayList<FileItem>(256)
+                fun scan(dir: File, depth: Int) {
+                    if (depth > 4) return
+                    val children = dir.listFiles() ?: return
+                    for (child in children) {
+                        if (!cfg.showHiddenFiles && child.name.startsWith(".")) continue
+                        if (child.isDirectory) {
+                            scan(child, depth + 1)
+                        } else {
+                            val item = child.toFileItem()
+                            if (category == FileCategory.ALL || item.category == category) {
+                                matched.add(item)
+                            }
                         }
                     }
                 }
+                scan(File(rootStoragePath), 0)
+                matched.sortedByDescending { it.lastModifiedMs }
             }
-            scan(File(rootStoragePath), 0)
-            val sorted = matched.sortedByDescending { it.lastModifiedMs }
             _uiState.update { it.copy(directoryFiles = sorted, isLoading = false) }
         }
     }
@@ -285,6 +297,16 @@ class PocoFilesViewModel(
     fun refreshStorageAndRecent() {
         refreshStorage()
         refreshRecent()
+    }
+
+    fun refreshCurrentList() {
+        val st = _uiState.value
+        val cfg = settings.value
+        if (st.currentDirectoryPath != null) {
+            loadDirectory(st.currentDirectoryPath, cfg)
+        } else if (st.activeCategoryFilter != null) {
+            loadCategoryFiles(st.activeCategoryFilter, cfg)
+        }
     }
 
     fun refreshCurrentView() {
@@ -470,6 +492,7 @@ class PocoFilesViewModel(
     fun deleteSelected() {
         val paths = _uiState.value.selectedPaths.toList()
         if (paths.isEmpty()) return
+        _uiState.update { it.copy(selectedPaths = emptySet()) }
         viewModelScope.launch {
             val useTrash = settings.value.useTrashBin
             repository.deleteItems(paths, useTrash = useTrash)
@@ -1073,6 +1096,6 @@ private fun File.toFileItem(): com.pocofiles.app.data.model.FileItem {
         extension = ext,
         category = com.pocofiles.app.data.repository.FileRepository.categorizeExtension(ext),
         isHidden = name.startsWith("."),
-        childCount = if (isDirectory) (listFiles()?.size ?: 0) else 0
+        childCount = 0
     )
 }
