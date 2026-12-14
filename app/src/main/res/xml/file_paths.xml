@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Primärer interner Speicher (/storage/emulated/0) -->
+    <external-path
+        name="external_storage_root"
+        path="." />
+
+    <!-- App-spezifischer externer Speicher -->
+    <external-files-path
+        name="external_app_files"
+        path="." />
+
+    <!-- Externer Cache -->
+    <external-cache-path
+        name="external_app_cache"
+        path="." />
+
+    <!-- Interner App-Speicher & Cache (z.B. extrahierte APK-Backups/Logs) -->
+    <files-path
+        name="internal_files"
+        path="." />
+    <cache-path
+        name="internal_cache"
+        path="." />
+
+    <!-- Root-Fallback für SD-Karten / OTG unter /storage -->
+    <root-path
+        name="storage_devices"
+        path="storage/" />
+</paths>

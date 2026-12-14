@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Sauberes Ordner-Symbol innerhalb der Safe-Zone (66dp Zentrum) -->
+    <path
+        android:fillColor="#E3F2FD"
+        android:pathData="M32,38C32,35.79 33.79,34 36,34H47L52,39H72C74.21,39 76,40.79 76,43V47H32V38Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,44H76V70C76,72.21 74.21,74 72,74H36C33.79,74 32,72.21 32,70V44Z" />
+    <!-- Dezenter HyperOS-Akzentstreifen -->
+    <path
+        android:fillColor="#2196F3"
+        android:pathData="M42,56H66V59H42Z" />
+    <path
+        android:fillColor="#64B5F6"
+        android:pathData="M42,62H58V65H42Z" />
+</vector>
