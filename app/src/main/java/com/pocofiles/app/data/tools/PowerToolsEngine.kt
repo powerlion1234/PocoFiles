@@ -244,20 +244,20 @@ class PowerToolsEngine(
                             ?.relativeTo(rootDir)
                             ?.invariantSeparatorsPath
                             ?.let { if (it == ".") "" else "/$it" } ?: ""
-                        append("<li><a href=\"/$entryRel$suffix\">${entry.name}$suffix</a> — $sizeText</li>")
-}
+                        append("<li><a href=\"$parentRel/\">.. (Uebergeordneter Ordner)</a></li>")
+                    }
                     for (entry in entries) {
                         val entryRel = entry.relativeTo(rootDir).invariantSeparatorsPath
                         val suffix = if (entry.isDirectory) "/" else ""
                         val sizeText = if (entry.isDirectory) "Ordner" else "${entry.length() / 1024} KB"
-                        append("<li><a href="/$entryRel$suffix">${entry.name}$suffix</a> — $sizeText</li>")
+                        append("<li><a href=\"/$entryRel$suffix\">${entry.name}$suffix</a> — $sizeText</li>")
                     }
                 }
 
                 val html = buildString {
                     appendLine("<!DOCTYPE html>")
                     appendLine("<html lang=\"de\"><head><meta charset=\"utf-8\"><title>PocoFiles WLAN-Server</title>")
-appendLine("<style>body{font-family:sans-serif;background:#111;color:#eee;padding:20px}a{color:#3b82f6;text-decoration:none}li{margin:8px 0}</style>")
+                    appendLine("<style>body{font-family:sans-serif;background:#111;color:#eee;padding:20px}a{color:#3b82f6;text-decoration:none}li{margin:8px 0}</style>")
                     appendLine("</head><body><h2>PocoFiles WLAN-Freigabe: ${target.name.ifBlank { "/" }}</h2><ul>$rowsHtml</ul></body></html>")
                 }
                 sendTextResponse(sock.getOutputStream(), 200, "OK", html, "text/html; charset=utf-8")
@@ -265,17 +265,11 @@ appendLine("<style>body{font-family:sans-serif;background:#111;color:#eee;paddin
                 val mime = URLConnection.guessContentTypeFromName(target.name) ?: "application/octet-stream"
                 val out = sock.getOutputStream()
                 val writer = PrintWriter(out, false)
-                writer.print("HTTP/1.1 200 OK
-")
-                writer.print("Content-Type: $mime
-")
-                writer.print("Content-Length: ${target.length()}
-")
-                writer.print("Content-Disposition: attachment; filename="${target.name}"
-")
-                writer.print("Connection: close
-
-")
+                writer.print("HTTP/1.1 200 OK\r\n")
+                writer.print("Content-Type: $mime\r\n")
+                writer.print("Content-Length: ${target.length()}\r\n")
+                writer.print("Content-Disposition: attachment; filename=\"${target.name}\"\r\n")
+                writer.print("Connection: close\r\n\r\n")
                 writer.flush()
 
                 FileInputStream(target).use { fis ->
@@ -297,15 +291,10 @@ appendLine("<style>body{font-family:sans-serif;background:#111;color:#eee;paddin
     ) {
         val bytes = body.toByteArray(Charsets.UTF_8)
         val writer = PrintWriter(out, false)
-        writer.print("HTTP/1.1 $code $status
-")
-        writer.print("Content-Type: $contentType
-")
-        writer.print("Content-Length: ${bytes.size}
-")
-        writer.print("Connection: close
-
-")
+        writer.print("HTTP/1.1 $code $status\r\n")
+        writer.print("Content-Type: $contentType\r\n")
+        writer.print("Content-Length: ${bytes.size}\r\n")
+        writer.print("Connection: close\r\n\r\n")
         writer.flush()
         out.write(bytes)
         out.flush()
