@@ -31,6 +31,8 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.AudioFile
@@ -1690,7 +1692,7 @@ private fun SettingsBottomSheet(
                     AiProviderType.entries.forEach { prov ->
                         TextButton(onClick = { selectedAi = prov }) {
                             Icon(
-                                imageVector = if (selectedAi == prov) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutlineBlank,
+                                imageVector = if (selectedAi == prov) Icons.Rounded.Check else Icons.Rounded.RadioButtonUnchecked,
                                 contentDescription = null
                             )
                             Spacer(modifier = Modifier.width(4.dp))
