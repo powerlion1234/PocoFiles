@@ -1691,7 +1691,7 @@ private fun SettingsBottomSheet(
                     AiProviderType.entries.forEach { prov ->
                         TextButton(onClick = { selectedAi = prov }) {
                             Icon(
-                                imageVector = if (selectedAi == prov) Icons.Rounded.Checkbox else Icons.Rounded.CheckBoxOutlineBlank,
+                                imageVector = if (selectedAi == prov) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
                                 contentDescription = null
                             )
                             Spacer(modifier = Modifier.width(4.dp))

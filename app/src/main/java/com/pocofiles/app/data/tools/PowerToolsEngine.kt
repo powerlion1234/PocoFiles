@@ -300,3 +300,19 @@ class PowerToolsEngine(
         out.flush()
     }
 }
+
+
+private fun File.toFileItem(): com.pocofiles.app.data.model.FileItem {
+    val ext = if (isDirectory) "" else extension.lowercase()
+    return com.pocofiles.app.data.model.FileItem(
+        path = absolutePath,
+        name = name,
+        isDirectory = isDirectory,
+        sizeBytes = if (isDirectory) 0L else length(),
+        lastModifiedMs = lastModified(),
+        extension = ext,
+        category = com.pocofiles.app.data.repository.FileRepository.categorizeExtension(ext),
+        isHidden = name.startsWith("."),
+        childCount = if (isDirectory) (listFiles()?.size ?: 0) else 0
+    )
+}

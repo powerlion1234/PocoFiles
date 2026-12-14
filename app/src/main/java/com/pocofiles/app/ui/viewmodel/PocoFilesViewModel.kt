@@ -345,7 +345,7 @@ class PocoFilesViewModel(
         viewModelScope.launch {
             repository.createFolder(parent, name)
                 .onSuccess {
-                    _uiState.update { it.copy(snackbarMessage = "Ordner erstellt: ${it.name}") }
+                    _uiState.update { it.copy(snackbarMessage = "Ordner erstellt: $name") }
                     refreshCurrentView()
                 }
                 .onFailure { err ->
@@ -359,7 +359,7 @@ class PocoFilesViewModel(
         viewModelScope.launch {
             repository.createFile(parent, name, initialContent)
                 .onSuccess {
-                    _uiState.update { it.copy(snackbarMessage = "Datei erstellt: ${it.name}") }
+                    _uiState.update { it.copy(snackbarMessage = "Datei erstellt: $name") }
                     refreshCurrentView()
                 }
                 .onFailure { err ->
@@ -376,7 +376,7 @@ class PocoFilesViewModel(
                     _uiState.update {
                         it.copy(
                             selectedPaths = emptySet(),
-                            snackbarMessage = "Umbenannt in: ${it.name}"
+                            snackbarMessage = "Umbenannt in: $newName"
                         )
                     }
                     refreshCurrentView()
@@ -1059,4 +1059,20 @@ class PocoFilesViewModel(
             }
         }
     }
+}
+
+
+private fun File.toFileItem(): com.pocofiles.app.data.model.FileItem {
+    val ext = if (isDirectory) "" else extension.lowercase()
+    return com.pocofiles.app.data.model.FileItem(
+        path = absolutePath,
+        name = name,
+        isDirectory = isDirectory,
+        sizeBytes = if (isDirectory) 0L else length(),
+        lastModifiedMs = lastModified(),
+        extension = ext,
+        category = com.pocofiles.app.data.repository.FileRepository.categorizeExtension(ext),
+        isHidden = name.startsWith("."),
+        childCount = if (isDirectory) (listFiles()?.size ?: 0) else 0
+    )
 }

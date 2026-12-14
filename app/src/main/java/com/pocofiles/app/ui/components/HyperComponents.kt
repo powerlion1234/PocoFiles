@@ -15,6 +15,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -70,6 +71,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -122,6 +126,7 @@ fun formatShortDate(ms: Long): String {
 /**
  * Kompakter Donut-/Ring-Chart (Canvas, ca. 72.dp) mit Kategorie-Legende.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CompactStorageRingCard(
     breakdown: StorageBreakdown?,
@@ -182,7 +187,7 @@ fun CompactStorageRingCard(
                     )
 
                     var startAngle = -90f
-                    for ((_, bytes, color) in segments) {
+                    for ((pair, color) in segments) { val (_, bytes) = pair {
                         if (bytes <= 0L) continue
                         val sweep = (bytes.toFloat() / total.toFloat()) * 360f * animatedFraction
                         if (sweep > 0.5f) {

@@ -281,7 +281,7 @@ class SmartOrganizerEngine(
                     if (n > 0) buf.copyOf(n) else ByteArray(0)
                 }
                 String(bytes, Charsets.ISO_8859_1)
-                    .replace(Regex("[^\p{Print}\n]"), " ")
+                    .replace(Regex("[^\\p{Print}\n]"), " ")
                     .take(1500)
             }.getOrDefault("")
         }
