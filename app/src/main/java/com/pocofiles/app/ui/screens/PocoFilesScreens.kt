@@ -1494,8 +1494,7 @@ private fun CodeEditorDialog(
         mutableStateOf(runCatching { File(fileItem.path).readText(Charsets.UTF_8) }.getOrDefault(""))
     }
     val lines = remember(content) { content.lines().size.coerceAtLeast(1) }
-    val lineNumbersText = remember(lines) { (1..lines).joinToString("
-") }
+    val lineNumbersText = remember(lines) { (1..lines).joinToString("\n") }
 
     AlertDialog(
         onDismissRequest = onDismiss,

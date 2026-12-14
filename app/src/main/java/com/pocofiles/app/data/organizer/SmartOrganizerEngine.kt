@@ -252,7 +252,7 @@ class SmartOrganizerEngine(
                 ?: exif.getAttribute(ExifInterface.TAG_DATETIME)
             val yearMonth = dateTime?.take(7)?.replace(":", "-")
             if (model.isNotBlank() || yearMonth != null) {
-                val safeModel = model.ifBlank { "Foto" }.replace(Regex("[^a-zA-Z0-9_-]"), "_")
+                val safeModel = model.ifBlank { "Foto" }.replace(Regex("[\\:*?\"<>|]"), "_")
                 val folderSuffix = if (yearMonth != null) "${safeModel}_$yearMonth" else safeModel
                 folderSuffix to "${model.ifBlank { "Kamera" }} (${dateTime ?: "ohne Datum"})"
             } else {
@@ -295,7 +295,7 @@ class SmartOrganizerEngine(
         return raw.split("/")
             .map { part ->
                 part.trim()
-                    .replace(Regex("[\\:*?"<>|]"), "_")
+                    .replace(Regex("[\\:*?\"<>|]"), "_")
                     .ifBlank { "Allgemein" }
             }
             .joinToString("/")
@@ -312,11 +312,11 @@ class SmartOrganizerEngine(
         }
 
         val prompt = buildString {
-            appendLine("Du bist ein Datei-Strukturierungs-Assistent fuer den Ordner "$folderName".")
-            appendLine("Analysiere die folgenden Dateien und schlage sinnvolle thematische Unterordner vor.")
+            appendLine("Du bist ein Datei-Strukturierungs-Assistent fuer den Ordner \"$folderName\".")
+appendLine("Analysiere die folgenden Dateien und schlage sinnvolle thematische Unterordner vor.")
             appendLine("Antworte AUSSCHLIESSLICH mit einem gueltigen JSON-Array ohne Markdown-Codebloecke.")
-            appendLine("Format pro Element: {"fileName":"...","folder":"Unterordner/Name","reason":"kurzer Grund auf Deutsch"}")
-            appendLine("Dateien:")
+            appendLine("Format pro Element: {\"fileName\":\"...\",\"folder\":\"Unterordner/Name\",\"reason\":\"kurzer Grund auf Deutsch\"}")
+appendLine("Dateien:")
             appendLine(listingText)
         }
 

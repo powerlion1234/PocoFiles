@@ -226,10 +226,7 @@ class GitHubFolderUploader(
         branch: String
     ) {
         val contentB64 = Base64.encodeToString(
-            "# $repo
-
-Initialisiert mit PocoFiles.
-".toByteArray(Charsets.UTF_8),
+            "# $repo\n\nInitialisiert mit PocoFiles.\n".toByteArray(Charsets.UTF_8),
             Base64.NO_WRAP
         )
         val payload = buildJsonObject {

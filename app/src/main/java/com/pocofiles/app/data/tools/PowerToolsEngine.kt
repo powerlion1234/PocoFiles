@@ -244,8 +244,8 @@ class PowerToolsEngine(
                             ?.relativeTo(rootDir)
                             ?.invariantSeparatorsPath
                             ?.let { if (it == ".") "" else "/$it" } ?: ""
-                        append("<li><a href="$parentRel/">.. (Uebergeordneter Ordner)</a></li>")
-                    }
+                        append("<li><a href=\"/$entryRel$suffix\">${entry.name}$suffix</a> — $sizeText</li>")
+}
                     for (entry in entries) {
                         val entryRel = entry.relativeTo(rootDir).invariantSeparatorsPath
                         val suffix = if (entry.isDirectory) "/" else ""
@@ -256,8 +256,8 @@ class PowerToolsEngine(
 
                 val html = buildString {
                     appendLine("<!DOCTYPE html>")
-                    appendLine("<html lang="de"><head><meta charset="utf-8"><title>PocoFiles WLAN-Server</title>")
-                    appendLine("<style>body{font-family:sans-serif;background:#111;color:#eee;padding:20px}a{color:#3b82f6;text-decoration:none}li{margin:8px 0}</style>")
+                    appendLine("<html lang=\"de\"><head><meta charset=\"utf-8\"><title>PocoFiles WLAN-Server</title>")
+appendLine("<style>body{font-family:sans-serif;background:#111;color:#eee;padding:20px}a{color:#3b82f6;text-decoration:none}li{margin:8px 0}</style>")
                     appendLine("</head><body><h2>PocoFiles WLAN-Freigabe: ${target.name.ifBlank { "/" }}</h2><ul>$rowsHtml</ul></body></html>")
                 }
                 sendTextResponse(sock.getOutputStream(), 200, "OK", html, "text/html; charset=utf-8")
