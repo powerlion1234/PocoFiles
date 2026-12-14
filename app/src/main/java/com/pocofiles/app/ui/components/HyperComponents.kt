@@ -203,6 +203,7 @@ fun CompactStorageRingCard(
                             startAngle += sweep
                         }
                     }
+                    }
                 }
                 Text(
                     text = "${(usedFraction * 100).roundToInt()}%",
